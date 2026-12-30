@@ -32,6 +32,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -116,6 +117,10 @@ fun ReportListScreen(viewModel: TestViewModel) {
 
     var openRunId by remember { mutableStateOf<String?>(null) }
     var pendingDeleteRunId by rememberSaveable { mutableStateOf<String?>(null) }
+    var failedOnly by rememberSaveable { mutableStateOf(false) }
+    val visibleRuns = remember(runs, failedOnly) {
+        if (failedOnly) runs.filter { it.status == TestStatus.FAILED || it.failedIterations > 0 } else runs
+    }
     // Drilled-down iteration report inside a Run detail view.
     var openReportId by remember { mutableStateOf<String?>(null) }
 
@@ -154,12 +159,17 @@ fun ReportListScreen(viewModel: TestViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    stringResource(R.string.test_report_run_total, runs.size),
+                    stringResource(R.string.test_report_run_total, visibleRuns.size),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+                FilterChip(
+                    selected = failedOnly,
+                    onClick = { failedOnly = !failedOnly },
+                    label = { Text(stringResource(R.string.test_report_failed_only)) }
                 )
                 IconButton(onClick = { context.startActivity(LegacyHistoryActivity.intent(context, "replay")) }) {
                     Icon(Icons.Filled.History, contentDescription = stringResource(R.string.legacy_history_title))
@@ -167,7 +177,7 @@ fun ReportListScreen(viewModel: TestViewModel) {
             }
         }
     ) { padding ->
-        if (runs.isEmpty()) {
+        if (visibleRuns.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(
@@ -176,13 +186,16 @@ fun ReportListScreen(viewModel: TestViewModel) {
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
                     Spacer(Modifier.height(16.dp))
-                    Text(stringResource(R.string.test_report_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        stringResource(R.string.test_report_empty_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(stringResource(if (failedOnly) R.string.test_report_no_failed_runs else R.string.test_report_empty),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!failedOnly) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            stringResource(R.string.test_report_empty_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         } else {
@@ -191,7 +204,7 @@ fun ReportListScreen(viewModel: TestViewModel) {
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(runs, key = { it.id }) { run ->
+                items(visibleRuns, key = { it.id }) { run ->
                     RunCard(
                         run = run,
                         onClick = { openRunId = run.id },

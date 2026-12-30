@@ -547,6 +547,7 @@
     <string name="test_report_run_summary">%1$d/%2$d iterations passed · %3$d cases · %4$s</string>
     <string name="test_report_post_process">Post-processing: %1$s</string>
     <string name="test_report_delete_run">Delete run</string>
+    <string name="test_report_delete_run_confirm">Delete “%1$s” and all of its reports? This cannot be undone.</string>
     <string name="test_report_run_fallback">Test run</string>
     <string name="test_report_case_iterations">%1$s (%2$d iterations)</string>
     <string name="test_report_iterations_passed">%1$d/%2$d iterations passed</string>

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,6 +115,7 @@ fun ReportListScreen(viewModel: TestViewModel) {
     val context = LocalContext.current
 
     var openRunId by remember { mutableStateOf<String?>(null) }
+    var pendingDeleteRunId by rememberSaveable { mutableStateOf<String?>(null) }
     // Drilled-down iteration report inside a Run detail view.
     var openReportId by remember { mutableStateOf<String?>(null) }
 
@@ -192,11 +195,28 @@ fun ReportListScreen(viewModel: TestViewModel) {
                     RunCard(
                         run = run,
                         onClick = { openRunId = run.id },
-                        onDelete = { viewModel.deleteRun(run.id) }
+                        onDelete = { pendingDeleteRunId = run.id }
                     )
                 }
             }
         }
+    }
+
+    runs.firstOrNull { it.id == pendingDeleteRunId }?.let { run ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteRunId = null },
+            title = { Text(stringResource(R.string.test_report_delete_run)) },
+            text = { Text(stringResource(R.string.test_report_delete_run_confirm, run.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDeleteRunId = null
+                    viewModel.deleteRun(run.id)
+                }) { Text(stringResource(R.string.common_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteRunId = null }) { Text(stringResource(R.string.common_cancel)) }
+            }
+        )
     }
 }
 

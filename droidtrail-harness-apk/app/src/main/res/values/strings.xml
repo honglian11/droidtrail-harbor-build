@@ -675,6 +675,7 @@
     <string name="test_report_run_summary">%1$d/%2$d 迭代通过 · %3$d 用例 · %4$s</string>
     <string name="test_report_post_process">后处理：%1$s</string>
     <string name="test_report_delete_run">删除运行</string>
+    <string name="test_report_delete_run_confirm">删除「%1$s」及其所有报告？此操作无法撤销。</string>
     <string name="test_report_run_fallback">测试运行</string>
     <string name="test_report_case_iterations">%1$s（%2$d 次迭代）</string>
     <string name="test_report_iterations_passed">%1$d/%2$d 迭代通过</string>

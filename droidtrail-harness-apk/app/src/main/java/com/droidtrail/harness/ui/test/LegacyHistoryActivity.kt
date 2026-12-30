@@ -250,7 +250,10 @@ private fun LegacyHistoryScreen(viewModel: LegacyHistoryViewModel, close: () -> 
                     OutlinedTextField(value = metricFilter, onValueChange = { metricFilter = it }, singleLine = true,
                         label = { Text(stringResource(R.string.legacy_history_metric_search)) }, modifier = Modifier.fillMaxWidth())
                 }
-                val visibleFiles = state.performanceFiles.filter { it.contains(metricFilter.trim(), ignoreCase = true) }
+                val metricTerms = metricFilter.trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+                val visibleFiles = state.performanceFiles.filter { file ->
+                    metricTerms.all { term -> file.contains(term, ignoreCase = true) }
+                }
                 if (state.performanceFiles.isNotEmpty() && visibleFiles.isEmpty()) item(key = "legacy-metric-empty") {
                     Text(stringResource(R.string.legacy_history_metric_no_match))
                 }

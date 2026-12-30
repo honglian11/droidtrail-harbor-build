@@ -509,9 +509,15 @@
     <string name="test_case_selected_count">已选 %1$d 个用例</string>
     <string name="test_case_exit_selection">退出多选</string>
     <string name="test_case_import">导入用例</string>
-    <string name="test_case_export_all">导出全部用例</string>
+    <string name="test_case_search">搜索测试用例</string>
+    <string name="test_case_clear_search">清空搜索</string>
+    <string name="test_case_search_count">匹配 %1$d / %2$d 个用例</string>
+    <string name="test_case_search_empty">没有匹配的用例</string>
+    <string name="test_case_clear_selection">取消全选</string>
+    <string name="test_case_delete_confirm_title">删除测试用例？</string>
+    <string name="test_case_delete_confirm_message">确定删除「%1$s」？此操作无法撤销。</string>
     <string name="test_case_export_selected">导出所选用例</string>
-    <string name="test_case_select_all">全选</string>
+    <string name="test_case_select_all">选择当前列表中的全部用例</string>
     <string name="test_case_multi_select">多选</string>
     <string name="test_case_empty">暂无测试用例</string>
     <string name="test_case_empty_desc">录制操作或从 Agent 对话保存，即可创建可回放用例</string>

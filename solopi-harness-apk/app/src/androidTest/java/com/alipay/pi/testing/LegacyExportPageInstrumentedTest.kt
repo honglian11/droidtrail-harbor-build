@@ -144,7 +144,9 @@ class LegacyExportPageInstrumentedTest {
             assertTrue(loaded.all { it.stepsJson.contains("fixture") })
             context.startActivity(Intent().setClassName(context.packageName, "com.alipay.pi.ui.MainActivity")
                 .putExtra("nav_tab", "record").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-            perform(context.getString(R.string.test_case_export_all))
+            perform(context.getString(R.string.test_case_multi_select))
+            perform(context.getString(R.string.test_case_select_all))
+            perform(context.getString(R.string.test_case_export_selected))
             perform(context.getString(R.string.test_case_choose_file))
             android.util.Log.i("LargeExportFixture", "waiting for warning")
             withTimeout(20_000) { while (true) {
@@ -194,7 +196,9 @@ class LegacyExportPageInstrumentedTest {
         try {
             context.startActivity(Intent().setClassName(context.packageName, "com.alipay.pi.ui.MainActivity")
                 .putExtra("nav_tab", "record").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-            click(context.getString(R.string.test_case_export_all))
+            click(context.getString(R.string.test_case_multi_select))
+            click(context.getString(R.string.test_case_select_all))
+            click(context.getString(R.string.test_case_export_selected))
             deps.tests().deleteCase(id)
             automation.setOnAccessibilityEventListener { event ->
                 if (event.eventType == android.view.accessibility.AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED &&
@@ -266,7 +270,9 @@ class LegacyExportPageInstrumentedTest {
         try {
             context.startActivity(Intent().setClassName(context.packageName, "com.alipay.pi.ui.MainActivity")
                 .putExtra("nav_tab", "record").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-            perform(context.getString(R.string.test_case_export_all))
+            perform(context.getString(R.string.test_case_multi_select))
+            perform(context.getString(R.string.test_case_select_all))
+            perform(context.getString(R.string.test_case_export_selected))
             perform(context.getString(R.string.test_case_legacy_seed), AccessibilityNodeInfo.ACTION_SET_TEXT, "wrong-key")
             perform(context.getString(R.string.test_case_choose_file))
             withTimeout(10_000) { while (true) {
@@ -277,14 +283,14 @@ class LegacyExportPageInstrumentedTest {
                 delay(100)
             } }
             perform(context.getString(R.string.common_cancel))
-            perform(context.getString(R.string.test_case_export_all))
+            perform(context.getString(R.string.test_case_export_selected))
             perform(context.getString(R.string.test_case_legacy_seed), AccessibilityNodeInfo.ACTION_SET_TEXT, seed)
             perform(context.getString(R.string.test_case_choose_file))
             if (InstrumentationRegistry.getArguments().getString("rotateExportPicker") == "1") {
                 automation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90)
                 delay(1_000)
             }
-            perform("solopi-ai-cases.json", AccessibilityNodeInfo.ACTION_SET_TEXT, fileName)
+            perform("solopi-ai-selected-cases.json", AccessibilityNodeInfo.ACTION_SET_TEXT, fileName)
             perform("SAVE")
             val exported = withTimeout(15_000) {
                 var text: String

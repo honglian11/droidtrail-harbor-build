@@ -381,9 +381,15 @@
     <string name="test_case_selected_count">%1$d cases selected</string>
     <string name="test_case_exit_selection">Exit selection</string>
     <string name="test_case_import">Import cases</string>
-    <string name="test_case_export_all">Export all cases</string>
+    <string name="test_case_search">Search test cases</string>
+    <string name="test_case_clear_search">Clear search</string>
+    <string name="test_case_search_count">%1$d of %2$d cases</string>
+    <string name="test_case_search_empty">No matching cases</string>
+    <string name="test_case_clear_selection">Clear selection</string>
+    <string name="test_case_delete_confirm_title">Delete test case?</string>
+    <string name="test_case_delete_confirm_message">Delete “%1$s”? This cannot be undone.</string>
     <string name="test_case_export_selected">Export selected cases</string>
-    <string name="test_case_select_all">Select all</string>
+    <string name="test_case_select_all">Select all visible cases</string>
     <string name="test_case_multi_select">Select multiple</string>
     <string name="test_case_empty">No test cases</string>
     <string name="test_case_empty_desc">Record actions or save an Agent conversation to create a replayable case</string>

@@ -35,12 +35,15 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.RemoveDone
 import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -68,6 +71,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +87,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alipay.pi.R
 import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import com.alipay.pi.data.db.TestCaseEntity
+import com.alipay.pi.data.db.TestCaseSummary
 import com.alipay.pi.data.model.TestCaseParameterConfig
 import com.alipay.pi.data.model.TestCaseParameterDefinition
 import com.alipay.pi.data.model.TestCaseParameterMode
@@ -139,7 +144,9 @@ fun TestScreen(viewModel: TestViewModel) {
     val availableTargets by viewModel.recordingTargets.collectAsStateWithLifecycle()
 
     var openCaseId by remember { mutableStateOf<String?>(null) }
-    var pendingReplayCase by remember { mutableStateOf<com.alipay.pi.data.db.TestCaseSummary?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingReplayCase by remember { mutableStateOf<TestCaseSummary?>(null) }
     // Multi-select + stress-test UI state.
     val selected = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     var selectionMode by remember { mutableStateOf(false) }
@@ -150,7 +157,6 @@ fun TestScreen(viewModel: TestViewModel) {
     var showImportDialog by remember { mutableStateOf(false) }
     var legacyAesSeed by remember { mutableStateOf(LegacySoloPiCrypto.DEFAULT_SEED) }
     var pendingExportIds by remember { mutableStateOf<List<String>?>(null) }
-    var pendingExportName by remember { mutableStateOf("") }
     var omittedExportSnapshots by remember { mutableStateOf(0) }
     var oversizedExport by remember { mutableStateOf(false) }
 
@@ -210,7 +216,8 @@ fun TestScreen(viewModel: TestViewModel) {
         }
     }
 
-    val selectedIds = cases.map { it.id }.filter { selected[it] == true }
+    val visibleCases = remember(cases, searchQuery) { filterTestCases(cases, searchQuery) }
+    val selectedIds = visibleCases.filter { selected[it.id] == true }.map { it.id }
     val isBusy = runningCaseId != null || runningRunId != null
 
     suspend fun prepareReplay(targets: List<String?>) {
@@ -326,7 +333,8 @@ fun TestScreen(viewModel: TestViewModel) {
                 }
                 Text(
                     if (selectionMode) stringResource(R.string.test_case_selected_count, selectedIds.size)
-                    else stringResource(R.string.test_case_total, cases.size),
+                    else if (searchQuery.isBlank()) stringResource(R.string.test_case_total, cases.size)
+                    else stringResource(R.string.test_case_search_count, visibleCases.size, cases.size),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -335,27 +343,31 @@ fun TestScreen(viewModel: TestViewModel) {
                 )
                 if (selectionMode) {
                     IconButton(
-                        onClick = { pendingExportIds = selectedIds.toList(); pendingExportName = "solopi-ai-selected-cases.json" },
+                        onClick = { pendingExportIds = selectedIds },
                         enabled = selectedIds.isNotEmpty()
                     ) {
                         Icon(Icons.Filled.FileDownload, contentDescription = stringResource(R.string.test_case_export_selected))
                     }
-                    IconButton(onClick = {
-                        if (selected.size == cases.size) selected.clear() else cases.forEach { selected[it.id] = true }
-                    }) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.test_case_select_all))
+                    val allVisibleSelected = visibleCases.isNotEmpty() && selectedIds.size == visibleCases.size
+                    IconButton(
+                        enabled = visibleCases.isNotEmpty(),
+                        onClick = {
+                            selected.clear()
+                            if (!allVisibleSelected) visibleCases.forEach { selected[it.id] = true }
+                        }
+                    ) {
+                        Icon(
+                            if (allVisibleSelected) Icons.Filled.RemoveDone else Icons.Filled.DoneAll,
+                            contentDescription = stringResource(
+                                if (allVisibleSelected) R.string.test_case_clear_selection else R.string.test_case_select_all
+                            )
+                        )
                     }
                 } else {
                     IconButton(onClick = { showImportDialog = true }) {
                         Icon(Icons.Filled.FileUpload, contentDescription = stringResource(R.string.test_case_import))
                     }
-                    IconButton(
-                        onClick = { pendingExportIds = cases.map { it.id }; pendingExportName = "solopi-ai-cases.json" },
-                        enabled = cases.isNotEmpty()
-                    ) {
-                        Icon(Icons.Filled.FileDownload, contentDescription = stringResource(R.string.test_case_export_all))
-                    }
-                    IconButton(onClick = { selectionMode = true }) {
+                    IconButton(onClick = { selectionMode = true }, enabled = visibleCases.isNotEmpty()) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.test_case_multi_select))
                     }
                 }
@@ -382,6 +394,22 @@ fun TestScreen(viewModel: TestViewModel) {
             }
         } else {
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    enabled = !selectionMode,
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.test_case_search)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty() && !selectionMode) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.test_case_clear_search))
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                )
                 // Multi-select action bar: run merged report / stress test.
                 if (selectionMode && selectedIds.isNotEmpty()) {
                     Surface(
@@ -423,7 +451,16 @@ fun TestScreen(viewModel: TestViewModel) {
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
-                    items(cases, key = { it.id }) { c ->
+                    if (visibleCases.isEmpty()) {
+                        item {
+                            Text(
+                                stringResource(R.string.test_case_search_empty),
+                                modifier = Modifier.padding(16.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    items(visibleCases, key = { it.id }) { c ->
                         val isChecked = selected[c.id] == true
                         CaseRow(
                             caseEntity = c,
@@ -435,20 +472,37 @@ fun TestScreen(viewModel: TestViewModel) {
                                 if (isChecked) selected.remove(c.id) else selected[c.id] = true
                             },
                             onRun = { startReplay(c.id) },
-                            onDelete = { viewModel.deleteCase(c.id) },
+                            onDelete = { pendingDeleteId = c.id },
                             onClick = {
                                 if (selectionMode) {
                                     if (isChecked) selected.remove(c.id) else selected[c.id] = true
                                 } else openCaseId = c.id
                             }
                         )
-                        if (c.id != cases.last().id) {
+                        if (c.id != visibleCases.last().id) {
                             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         }
                     }
                 }
             }
         }
+    }
+
+    cases.firstOrNull { it.id == pendingDeleteId }?.let { pendingDelete ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteId = null },
+            title = { Text(stringResource(R.string.test_case_delete_confirm_title)) },
+            text = { Text(stringResource(R.string.test_case_delete_confirm_message, pendingDelete.name)) },
+            confirmButton = {
+                TextButton(enabled = !isBusy, onClick = {
+                    pendingDeleteId = null
+                    viewModel.deleteCase(pendingDelete.id)
+                }) { Text(stringResource(R.string.common_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteId = null }) { Text(stringResource(R.string.common_cancel)) }
+            }
+        )
     }
 
     // Stress-test (压测) iteration-count dialog.
@@ -504,7 +558,7 @@ fun TestScreen(viewModel: TestViewModel) {
                         selectionMode = false
                         selected.clear()
                     },
-                    enabled = stressIterations.toIntOrNull()?.let { it > 0 } == true
+                    enabled = !isBusy && selectedIds.isNotEmpty() && (stressIterations.toIntOrNull() ?: 0) > 0
                 ) { Text(stringResource(R.string.test_case_start_stress)) }
             },
             dismissButton = {
@@ -528,7 +582,6 @@ fun TestScreen(viewModel: TestViewModel) {
             confirmButton = {
                 TextButton(onClick = {
                     val ids = pendingExportIds.orEmpty()
-                    val name = pendingExportName
                     val seed = legacyAesSeed
                     pendingExportIds = null
                     scope.launch {
@@ -543,7 +596,7 @@ fun TestScreen(viewModel: TestViewModel) {
                         viewModel.pendingCaseExportJson = result.json
                         omittedExportSnapshots = result.omittedLegacySnapshots
                         oversizedExport = withContext(Dispatchers.Default) { result.json.toByteArray(Charsets.UTF_8).size > MAX_IMPORT_BYTES }
-                        if (omittedExportSnapshots == 0 && !oversizedExport) exportLauncher.launch(name)
+                        if (omittedExportSnapshots == 0 && !oversizedExport) exportLauncher.launch(SELECTED_CASES_EXPORT_NAME)
                     }
                 }) { Text(stringResource(R.string.test_case_choose_file)) }
             },
@@ -559,7 +612,7 @@ fun TestScreen(viewModel: TestViewModel) {
                 if (omittedExportSnapshots > 0) Text(stringResource(R.string.test_case_export_snapshot_warning, omittedExportSnapshots))
                 if (oversizedExport) Text(stringResource(R.string.test_case_export_size_warning, MAX_IMPORT_BYTES / 1024 / 1024))
             } },
-            confirmButton = { TextButton(onClick = { omittedExportSnapshots = 0; oversizedExport = false; exportLauncher.launch(pendingExportName) }) {
+            confirmButton = { TextButton(onClick = { omittedExportSnapshots = 0; oversizedExport = false; exportLauncher.launch(SELECTED_CASES_EXPORT_NAME) }) {
                 Text(stringResource(R.string.test_case_choose_file))
             } },
             dismissButton = { TextButton(onClick = { omittedExportSnapshots = 0; oversizedExport = false; viewModel.pendingCaseExportJson = null }) {
@@ -605,9 +658,19 @@ fun TestScreen(viewModel: TestViewModel) {
     }
 }
 
+internal fun filterTestCases(cases: List<TestCaseSummary>, query: String): List<TestCaseSummary> {
+    val text = query.trim()
+    if (text.isEmpty()) return cases
+    return cases.filter { case ->
+        case.name.contains(text, ignoreCase = true) ||
+            case.intent.contains(text, ignoreCase = true) ||
+            case.targetPackage?.contains(text, ignoreCase = true) == true
+    }
+}
+
 @Composable
 private fun CaseRow(
-    caseEntity: com.alipay.pi.data.db.TestCaseSummary,
+    caseEntity: TestCaseSummary,
     isRunning: Boolean,
     isBusy: Boolean = false,
     selectionMode: Boolean,
@@ -662,7 +725,7 @@ private fun CaseRow(
                         )
                     }
                 }
-                IconButton(onClick = onDelete) {
+                IconButton(onClick = onDelete, enabled = !isBusy) {
                     Icon(
                         Icons.Filled.Delete,
                         contentDescription = stringResource(R.string.test_case_delete),
@@ -1563,6 +1626,7 @@ private fun readLimitedUtf8(input: InputStream, tooLargeMessage: String): String
 
 private const val MAX_IMPORT_BYTES = 5 * 1024 * 1024
 private const val MAX_ARGUMENT_JSON_CHARS = 100_000
+private const val SELECTED_CASES_EXPORT_NAME = "solopi-ai-selected-cases.json"
 
 @Composable
 private fun sourceLabel(s: String): String = when (s) {

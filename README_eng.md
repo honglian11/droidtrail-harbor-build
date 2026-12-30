@@ -24,6 +24,8 @@
 
 ## Core Features
 
+This fork's Android Harness case list supports searching by name, description, or app package, and requires confirmation before deleting a case. Export is available in multi-select mode. Select All selects the current search results; clear the search to select and export every case. Build from this fork to use these changes; they are not in the upstream APK linked here.
+
 - **AI chat and secondary-display control:** Start a task in natural language, follow its progress in chat, and open the floating preview to see the secondary display. Stop or take over when needed.
 - **Record and replay test cases:** Record your actions or save steps from a chat. Edit steps and run parameters, import or export cases, and replay them individually or in batches.
 - **Assertions and test reports:** Check for expected elements, text, or screenshot contents. Review failed steps and available screenshots and logs. For example, a failed-login test should check for the expected error message, not just whether the login button was tapped.

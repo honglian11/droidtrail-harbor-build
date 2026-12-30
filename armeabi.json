@@ -1,6 +1,6 @@
 {
     "status": "success",
-    "reason": "No signed screen-recording patch is available for armeabi.",
+    "reason": "No signed DroidTrail patch is published for armeabi.",
     "version": 2,
     "data": []
 }

@@ -1,3 +1,10 @@
+# DroidTrail Attribution
+
+DroidTrail is a modified distribution of [SoloPi](https://github.com/alipay/SoloPi),
+copyright Ant Financial Services Group and the respective contributors. This fork
+changes the product names, package namespaces, protocol identifiers, and case
+management UI. The applicable Apache License 2.0 and third-party terms remain in force.
+
 ## AdbLib (Modified)
 
 > https://github.com/cgutman/AdbLib

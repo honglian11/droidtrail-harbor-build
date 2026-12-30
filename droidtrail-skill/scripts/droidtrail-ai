@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+DROIDTRAIL_SKILL_SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+
+if [ -n "${DROIDTRAIL_HARNESS_CLI:-}" ]; then
+    exec "$DROIDTRAIL_HARNESS_CLI" "$@"
+fi
+
+# Code security: resolve bundled code from this script, preserving the caller's cwd and argv.
+exec "$DROIDTRAIL_SKILL_SCRIPT_DIR/harness/droidtrail-ai" "$@"

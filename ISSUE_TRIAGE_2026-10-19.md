@@ -1,4 +1,4 @@
-# SoloPi Open Issue Triage - 2026-10-19
+# DroidTrail Open Issue Triage - 2026-10-19
 
 This review read 137 open GitHub Issues and 280 repository Issue comments through the public API. No GitHub comments, labels, closures, releases, or other remote writes were made.
 
@@ -10,7 +10,7 @@ This review read 137 open GitHub Issues and 280 repository Issue comments throug
 | P2 | #218 HarmonyOS NEXT signature error | External signing/trust dependency | The report identifies an untrusted-app-source signature failure. It requires the distribution signing policy and device-side installation evidence. |
 | P3 | #222 and similarly empty templates | Insufficient reproduction data | Ask for version, device, OS, exact steps, and error logs before diagnosis. |
 
-No paid models, physical devices, benchmark runs, or files under `../oa2026-solopi` were used.
+No paid models, physical devices, benchmark runs, or files under `../oa2026-droidtrail` were used.
 
 ## Unpublished response drafts
 
@@ -20,4 +20,4 @@ Thank you for the detailed report. We confirmed the described legacy attack surf
 
 ### #225
 
-The supplied log shows the legacy minicap binary failing to link on Android 16, followed by a null bitmap during the fallback screenshot path. Current replay code catches screenshot-service runtime failures and continues the accessibility operation without optional node screenshots, but the minicap plugin itself is outside this source tree. Please provide the SoloPi build/version, device model and ABI, Android 16 build number, whether the fallback `screencap` command succeeds, and a fresh log after reproducing with the current build. We will use that information to verify the plugin compatibility path on an Android 16 device.
+The supplied log shows the legacy minicap binary failing to link on Android 16, followed by a null bitmap during the fallback screenshot path. Current replay code catches screenshot-service runtime failures and continues the accessibility operation without optional node screenshots, but the minicap plugin itself is outside this source tree. Please provide the DroidTrail build/version, device model and ABI, Android 16 build number, whether the fallback `screencap` command succeeds, and a fresh log after reproducing with the current build. We will use that information to verify the plugin compatibility path on an Android 16 device.

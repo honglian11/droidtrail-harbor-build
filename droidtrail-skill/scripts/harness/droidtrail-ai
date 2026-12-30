@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+DROIDTRAIL_CLI_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+exec python3 "$DROIDTRAIL_CLI_DIR/src/droidtrail_harness/droidtrail_ai.py" "$@"

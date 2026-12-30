@@ -1,9 +1,9 @@
-# 参与 SoloPi 贡献
+# 参与 DroidTrail 贡献
 
-感谢你参与 SoloPi。当前公开贡献范围包括：
+感谢你参与 DroidTrail。当前公开贡献范围包括：
 
-- `solopi-app`：Android 真机执行、录制回放、动态协议、性能与证据；
-- `solopi-skill`：Agent 使用规则、能力说明和统一入口，以及 `scripts/harness` 下的宿主机 CLI、验证、托管与报告。
+- `droidtrail-app`：Android 真机执行、录制回放、动态协议、性能与证据；
+- `droidtrail-skill`：Agent 使用规则、能力说明和统一入口，以及 `scripts/harness` 下的宿主机 CLI、验证、托管与报告。
 
 ## 开始之前
 
@@ -30,9 +30,9 @@ Pull Request 中的提示为准。签署协议不代表获得仓库写权限，�
 建议先运行 Harness、Skill 入口与 Android 模块的最小门禁：
 
 ```bash
-python3 -m unittest discover -s solopi-skill/scripts/harness/tests -v
-./solopi-skill/scripts/solopi-ai --pretty actions
-./solopi-app/gradlew -p solopi-app \
+python3 -m unittest discover -s droidtrail-skill/scripts/harness/tests -v
+./droidtrail-skill/scripts/droidtrail-ai --pretty actions
+./droidtrail-app/gradlew -p droidtrail-app \
   :app:testDebugUnitTest \
   :agentmodel:testDebugUnitTest \
   :portal:assembleDebug
@@ -43,7 +43,7 @@ python3 -m unittest discover -s solopi-skill/scripts/harness/tests -v
 
 ## 模块约束
 
-### solopi-app
+### droidtrail-app
 
 - 保持被测 App 零侵入，不要求业务接入 Agent SDK；
 - 动态动作必须在真正触屏前完成当前页面和会话检查；
@@ -51,7 +51,7 @@ python3 -m unittest discover -s solopi-skill/scripts/harness/tests -v
 - 新增 Java 文件应带 Apache-2.0 许可证头和清晰的类级说明；
 - 涉及页面树、截图、输入或日志时，必须考虑脱敏、存储位置和保留期。
 
-### solopi-skill/scripts/harness
+### droidtrail-skill/scripts/harness
 
 - 保持类型化命令和结构化 JSON 输出；
 - 不得把“请求已受理”报告为业务成功；
@@ -59,7 +59,7 @@ python3 -m unittest discover -s solopi-skill/scripts/harness/tests -v
 - 文件输出应使用明确路径和排他创建，避免覆盖未知文件；
 - 新增外部网络访问时，必须说明允许的协议、目标范围、重定向和隐私边界。
 
-### solopi-skill
+### droidtrail-skill
 
 - Skill 在 `scripts/harness` 内维护唯一的 CLI 核心实现，统一入口使用随 Skill 分发的代码；
 - 目录迁移需要验证独立复制后的启动、内置资源和相对输入输出路径；

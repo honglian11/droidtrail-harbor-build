@@ -1,0 +1,43 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider android:name="com.droidtrail.harness.debug.LegacyHistoryFixtureProvider"
+            android:authorities="com.droidtrail.harness.debug.legacyfixture" android:exported="false" />
+        <activity android:name="com.droidtrail.harness.debug.LegacyHistoryGrantFixtureActivity"
+            android:exported="true" android:permission="android.permission.DUMP" />
+        <activity android:name="com.droidtrail.harness.debug.LivePreparationFixtureActivity" android:exported="false" />
+        <activity
+            android:name="com.droidtrail.harness.testing.ScreenProjectionProbeActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <service
+            android:name="com.droidtrail.harness.testing.ScreenProjectionProbeService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <receiver
+            android:name="com.droidtrail.harness.debug.SecondaryFixtureReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <service
+            android:name="com.droidtrail.harness.debug.SecondaryFixtureService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+        <service
+            android:name="com.droidtrail.harness.debug.FixtureProbeInputMethod"
+            android:exported="true"
+            android:label="DroidTrail fixture probe"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/fixture_probe_input_method" />
+        </service>
+        <receiver
+            android:name="com.droidtrail.harness.debug.FixtureProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <receiver
+            android:name="com.droidtrail.harness.debug.IncludeViewsProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

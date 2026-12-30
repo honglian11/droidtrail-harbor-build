@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.droidtrail.classic.agentmodel">
+
+    <application
+        android:allowBackup="false"
+        android:label="DroidTrail Agent Model"
+        android:supportsRtl="true">
+        <provider
+            android:name=".ModelControlProvider"
+            android:authorities="com.droidtrail.classic.agentmodel.control"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

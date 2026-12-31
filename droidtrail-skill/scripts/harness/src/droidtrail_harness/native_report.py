@@ -23,9 +23,10 @@ def export_report(report: Mapping[str, Any], root: Path) -> Path:
     status = html.escape(str(report.get("status", "not_tested")))
     details = html.escape(json.dumps({key: value for key, value in report.items() if key != "evidence"}, ensure_ascii=False, indent=2))
     output = root / "report.html"
-    output.write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+    output.write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>DroidTrail 原生回归报告</title><style>body{font-family:system-ui;margin:32px auto;max-width:1100px;padding:16px}figure{margin:24px auto;text-align:center}img{width:100%;max-width:480px;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f5;padding:16px}figcaption{font-size:12px;color:#555}</style>
 <h1>DroidTrail 原生回归报告</h1><p>结果：''' + status + '</p><p>截图保留完整屏幕；点击可打开原图。JSON 包含独立验收结果，原始观察与回执保存在 report.json。</p>'
+                      + '<p><a href="report.json">打开原始 JSON 报告</a></p>'
                       + ''.join(pictures) + '<h2>验收与执行摘要</h2><pre>' + details + '</pre></html>\n', encoding="utf-8")
     return output
